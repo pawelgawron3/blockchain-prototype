@@ -9,6 +9,7 @@ class Blockchain:
     def __init__(self):
         self.pg_blocks = []
         self.pg_current_transactions = []
+        self.pg_nodes = set()
 
     def pg_add_transaction(self, sender, receiver, amount):
         if amount <= 0:
