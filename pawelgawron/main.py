@@ -1,3 +1,4 @@
+import sys
 from flask import Flask, jsonify, request
 from time import time
 import hashlib
@@ -6,9 +7,10 @@ import requests
 from urllib.parse import urlparse
 
 class Blockchain:
-    def __init__(self):
+    def __init__(self, node_identifier):
         self.pg_blocks = []
         self.pg_current_transactions = []
+        self.node_identifier = str(node_identifier)
         self.pg_nodes = set()
 
     def pg_add_transaction(self, sender, receiver, amount):
@@ -193,7 +195,9 @@ class Blockchain:
 
 app = Flask(__name__)
 
-pg_blockchain = Blockchain()
+node_identifier = sys.argv[2] if len(sys.argv) > 2 else "0"
+
+pg_blockchain = Blockchain(node_identifier)
     
 # The creation of genesis block
 pg_blockchain.pg_add_block()
