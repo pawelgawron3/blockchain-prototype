@@ -140,6 +140,18 @@ class Blockchain:
 
         return True
 
+    def pg_registerNode(self, address, node_identifier):
+        parsed_url = urlparse(address)
+
+        if not parsed_url.scheme:
+            address = "https://" + address
+            parsed_url = urlparse(address)
+
+        self.pg_nodes.add(
+            (f"{parsed_url.scheme}://{parsed_url.netloc}",
+             str(node_identifier))
+        )
+
     def pg_merkle_root(self, transactions):
         if not transactions:
             return hashlib.sha256(b"").hexdigest()
