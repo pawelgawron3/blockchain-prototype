@@ -2,6 +2,8 @@ from flask import Flask, jsonify, request
 from time import time
 import hashlib
 import json
+import requests
+from urllib.parse import urlparse
 
 class Blockchain:
     def __init__(self):
