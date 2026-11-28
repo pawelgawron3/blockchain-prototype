@@ -152,6 +152,45 @@ class Blockchain:
              str(node_identifier))
         )
 
+    def pg_resolveConflicts(self):
+        new_chain = None
+        max_length = len(self.pg_blocks)
+
+        for node_address, node_identifier in self.pg_nodes:
+            try:
+                response = requests.get(
+                    f"{node_address}/chain",
+                    timeout=5
+                )
+
+                if response.status_code != 200:
+                    continue
+
+                data = response.json()
+
+                length = data["length"]
+                chain = data["chain"]
+
+                # Check if received chain is longer
+                if length > max_length and len(chain) == length:
+
+                    # Validate received chain
+                    if self.pg_validChain(chain):
+                        max_length = length
+                        new_chain = chain
+
+            except (requests.RequestException, ValueError, KeyError):
+                continue
+
+        # Replace current chain if a longer valid chain was found
+        if new_chain is not None:
+            self.pg_blocks = new_chain
+            self.pg_current_transactions = []
+
+            return True
+
+        return False        
+
     def pg_merkle_root(self, transactions):
         if not transactions:
             return hashlib.sha256(b"").hexdigest()
