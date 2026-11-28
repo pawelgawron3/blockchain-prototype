@@ -1,10 +1,21 @@
-### Wydobycie bloku (bez nowych transakcji - powinno zwrócić błąd 400)
+### Rejestracja węzła 6 w węźle 1
+POST http://127.0.0.1:5000/nodes/register
+Content-Type: application/json
+
+{
+    "nodes": [
+        "http://127.0.0.1:5001"
+    ],
+    "node_identifier": "6"
+}
+
+### Wydobycie bloku na Węźle 1 (bez nowych transakcji - powinno zwrócić błąd 400)
 POST http://127.0.0.1:5000/mine
 Content-Type: application/json
 
 {}
 
-### Dodanie poprawnej transakcji
+### Dodanie poprawnej transakcji do Węzeł 1
 POST http://127.0.0.1:5000/transactions/new
 Content-Type: application/json
 
@@ -14,7 +25,7 @@ Content-Type: application/json
     "amount": 500
 }
 
-### Dodanie kolejnej transakcji
+### Dodanie kolejnej transakcji do Węzeł 1
 POST http://127.0.0.1:5000/transactions/new
 Content-Type: application/json
 
@@ -24,7 +35,7 @@ Content-Type: application/json
     "amount": 255
 }
 
-### Próba dodania transakcji z kwotą 0 (powinna zwrócić błąd 400)
+### Próba dodania transakcji z kwotą 0 na Węzeł 1 (powinna zwrócić błąd 400)
 POST http://127.0.0.1:5000/transactions/new
 Content-Type: application/json
 
@@ -34,8 +45,65 @@ Content-Type: application/json
     "amount": 0
 }
 
-### Wydobycie nowego bloku
+### Wydobycie nowego bloku na Węzeł 1
 POST http://127.0.0.1:5000/mine
 Content-Type: application/json
 
 {}
+
+### Dodanie poprawnej transakcji do Węzeł 6
+POST http://127.0.0.1:5001/transactions/new
+Content-Type: application/json
+
+{
+    "sender": "Jacek",
+    "receiver": "Marek",
+    "amount": 800
+}
+
+### Dodanie kolejnej transakcji do Węzeł 6
+POST http://127.0.0.1:5001/transactions/new
+Content-Type: application/json
+
+{
+    "sender": "Jakub",
+    "receiver": "Zygmunt",
+    "amount": 30
+}
+
+### Wydobycie nowego bloku na Węzeł 6
+POST http://127.0.0.1:5001/mine
+Content-Type: application/json
+
+{}
+
+### Dodanie poprawnej transakcji do Węzeł 6 (kolejny blok)
+POST http://127.0.0.1:5001/transactions/new
+Content-Type: application/json
+
+{
+    "sender": "Paulina",
+    "receiver": "Katarzyna",
+    "amount": 100
+}
+
+### Dodanie kolejnej transakcji do Węzeł 6 (kolejny blok)
+POST http://127.0.0.1:5001/transactions/new
+Content-Type: application/json
+
+{
+    "sender": "Krystian",
+    "receiver": "Krzysztof",
+    "amount": 399
+}
+
+### Wydobycie kolejnego nowego bloku na Węzeł 6 (z nagrodą)
+POST http://127.0.0.1:5001/mine
+Content-Type: application/json
+
+{
+    "reward": 72
+}
+
+### Algorytm konsensusu - Węzeł 1
+GET http://127.0.0.1:5000/nodes/resolve
