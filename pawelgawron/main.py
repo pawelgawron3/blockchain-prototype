@@ -85,22 +85,56 @@ class Blockchain:
 
         return hashlib.sha256(block_encoded).hexdigest()
 
-    def pg_is_chain_valid(self):
-        for i in range(len(self.pg_blocks)):
-            block = self.pg_blocks[i]
+    def pg_validChain(self, chain):
+        if not isinstance(chain, list) or len(chain) == 0:
+            return False
 
-            # 1. Does the hash of the block still match with its data?
-            if self.pg_hash(block) != block['hash']:
-                print(f"Block {i}: invalid hash!")
+        for i, block in enumerate(chain):
+
+            required_fields = [
+                "index",
+                "timestamp",
+                "transactions",
+                "nonce",
+                "previous_hash",
+                "merkle_root",
+                "hash"
+            ]
+
+            if not isinstance(block, dict):
                 return False
 
-            # 2. Check Merkle Root
-            calculated_merkle_root = self.pg_merkle_root(
+            if not all(field in block for field in required_fields):
+                return False
+
+            # Is hash still valid?
+            if self.pg_hash(block) != block["hash"]:
+                return False
+
+            calculated_merkle = self.pg_merkle_root(
                 block["transactions"]
             )
-            if calculated_merkle_root != block["merkle_root"]:
-                print(f"Block {i}: invalid Merkle Root!")
+
+            # Is Merkle Root still valid?
+            if calculated_merkle != block["merkle_root"]:
                 return False
+
+            if i == 0:
+                if block["nonce"] != 60076:
+                    return False
+
+                if block["previous_hash"] != "Gawron":
+                    return False
+
+            else:
+                # Check Proof of Work
+                if not block["hash"].endswith("0000"):
+                    return False
+
+                # Check connection with a previous block
+                previous_block = chain[i - 1]
+                if block["previous_hash"] != previous_block["hash"]:
+                    return False
 
         return True
 
