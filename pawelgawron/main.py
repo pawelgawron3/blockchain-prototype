@@ -313,6 +313,59 @@ def pg_new_transaction():
         "pending_transactions": len(pg_blockchain.pg_current_transactions)
     }), 201
 
+@app.route("/nodes/register", methods=["POST"])
+def pg_register_nodes():
+    data = request.get_json()
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid JSON data"}), 400
+
+    nodes = data.get("nodes")
+    node_identifier = data.get("node_identifier")
+
+    if not isinstance(nodes, list) or not nodes:
+        return jsonify({"error": "No nodes provided"}), 400
+
+    if node_identifier is None or str(node_identifier).strip() == "":
+        return jsonify({"error": "Missing node identifier"}), 400
+
+    try:
+        for node in nodes:
+            pg_blockchain.pg_registerNode(
+                node,
+                node_identifier
+            )
+
+    except (ValueError, TypeError) as e:
+        return jsonify({"error": str(e)}), 400
+
+    return jsonify({
+        "message": "New nodes registered successfully",
+        "total_nodes": len(pg_blockchain.pg_nodes),
+        "nodes": [
+            {
+                "address": address,
+                "node_identifier": identifier
+            }
+            for address, identifier in pg_blockchain.pg_nodes
+        ]
+    }), 201
+
+@app.route("/nodes/resolve", methods=["GET"])
+def pg_consensus():
+    replaced = pg_blockchain.pg_resolveConflicts()
+
+    if replaced:
+        message = "Our chain was replaced!"
+    else:
+        message = "Our chain is still the same!"
+
+    return jsonify({
+        "message": message,
+        "replaced": replaced,
+        "chain": pg_blockchain.pg_blocks,
+        "length": len(pg_blockchain.pg_blocks)
+    }), 200
 
 if __name__ == "__main__":
     app.run(debug=True)
