@@ -144,7 +144,7 @@ class Blockchain:
         parsed_url = urlparse(address)
 
         if not parsed_url.scheme:
-            address = "https://" + address
+            address = "http://" + address
             parsed_url = urlparse(address)
 
         self.pg_nodes.add(
